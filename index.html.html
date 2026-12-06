@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gallaudet (ASL) Font Preview</title>
+<style>
+  @font-face {
+    font-family: 'Gallaudet';
+    src: url('GALLAUDET.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+  }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 20px;
+    color: #1a1a1a;
+    background: #fafafa;
+  }
+  h1 { margin-bottom: 4px; }
+  p.sub { color: #555; margin-top: 0; }
+  .box {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+  }
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 16px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #333;
+  }
+  select {
+    padding: 5px 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.15s, transform 0.05s;
+  }
+  button:active { transform: translateY(1px); }
+  .btn-primary {
+    background: #5865F2;
+    color: #fff;
+  }
+  .btn-primary:hover { background: #4752C4; }
+  .btn-secondary {
+    background: #eef0f4;
+    color: #222;
+    border: 1px solid #d5d8de;
+  }
+  .btn-secondary:hover { background: #e2e5eb; }
+  .status {
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 18px;
+    margin-bottom: 8px;
+  }
+  .status.ok { color: #15803d; }
+  .status.err { color: #b91c1c; }
+  .asl-output {
+    font-family: 'Gallaudet', sans-serif;
+    font-size: 84px;
+    line-height: 1.25;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    min-height: 110px;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #000000;
+  }
+  .asl-output.theme-dark {
+    background: #313338;
+    color: #f2f3f5;
+    border-color: #232428;
+  }
+  .asl-output.theme-transparent {
+    background-image:
+      linear-gradient(45deg, #eee 25%, transparent 25%),
+      linear-gradient(-45deg, #eee 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #eee 75%),
+      linear-gradient(-45deg, transparent 75%, #eee 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .subtitle-preview {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    margin-top: 8px;
+    opacity: 0.72;
+    letter-spacing: 0.04em;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+  }
+  .cell {
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .cell .label { font-weight: 700; color: #b91c1c; font-size: 14px; margin-bottom: 4px; }
+  .cell .glyph { font-family: 'Gallaudet', sans-serif; font-size: 72px; line-height: 1.1; }
+</style>
+</head>
+<body>
+  <h1>Gallaudet (ASL) Font Preview</h1>
+  <p class="sub">TrueType font (<code>GALLAUDET.ttf</code>) mapped to American Sign Language A–Z, a–z, 0–9, and <code>-</code> (10).</p>
+
+  <div class="box">
+    <textarea id="input" rows="2" placeholder="Type text to convert to American Sign Language...">HELLO ASL 2026</textarea>
+    <div class="controls">
+      <label>Size: <input id="size" type="range" min="36" max="140" value="84"> <span id="sizeVal">84px</span></label>
+      <label>Background:
+        <select id="theme">
+          <option value="light" selected>White (Works in all chats)</option>
+          <option value="dark">Discord Dark</option>
+          <option value="transparent">Transparent</option>
+        </select>
+      </label>
+      <label><input id="showCaption" type="checkbox"> Include text caption</label>
+      <div class="actions">
+        <button id="copyBtn" class="btn-primary" type="button">Copy as Image</button>
+        <button id="downloadBtn" class="btn-secondary" type="button">Download PNG</button>
+      </div>
+    </div>
+    <div id="status" class="status"></div>
+    <div id="fallbackWrap" style="display:none; margin-bottom:10px; padding:10px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px;">
+      <div style="font-size:13px; color:#334155; margin-bottom:6px;">Right-click the image below and choose <b>Copy image</b> (or drag it straight into Discord):</div>
+      <img id="fallbackImg" alt="ASL rendered output" style="max-width:100%; border:1px solid #e2e8f0; border-radius:4px;">
+    </div>
+    <div id="outputWrap" class="asl-output">
+      <div id="output">HELLO ASL 2026</div>
+      <div id="captionOut" class="subtitle-preview" style="display:none;">HELLO ASL 2026</div>
+    </div>
+  </div>
+
+  <h2>Full Character Set (A–Z, 0–9, -)</h2>
+  <div id="grid" class="grid"></div>
+
+  <script>
+    const inp = document.getElementById('input');
+    const out = document.getElementById('output');
+    const outWrap = document.getElementById('outputWrap');
+    const captionOut = document.getElementById('captionOut');
+    const sz = document.getElementById('size');
+    const szVal = document.getElementById('sizeVal');
+    const themeSel = document.getElementById('theme');
+    const showCaption = document.getElementById('showCaption');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const statusEl = document.getElementById('status');
+    const fallbackWrap = document.getElementById('fallbackWrap');
+    const fallbackImg = document.getElementById('fallbackImg');
+    let fallbackUrl = null;
+
+    function setStatus(msg, isErr) {
+      statusEl.textContent = msg;
+      statusEl.className = 'status ' + (isErr ? 'err' : 'ok');
+    }
+
+    function updatePreview() {
+      const txt = inp.value;
+      fallbackWrap.style.display = 'none';
+      out.textContent = txt;
+      captionOut.textContent = txt;
+      captionOut.style.display = showCaption.checked && txt.trim() ? 'block' : 'none';
+      outWrap.style.fontSize = sz.value + 'px';
+      szVal.textContent = sz.value + 'px';
+      outWrap.className = 'asl-output' +
+        (themeSel.value === 'dark' ? ' theme-dark' :
+         themeSel.value === 'transparent' ? ' theme-transparent' : '');
+    }
+
+    inp.addEventListener('input', updatePreview);
+    sz.addEventListener('input', updatePreview);
+    themeSel.addEventListener('change', updatePreview);
+    showCaption.addEventListener('change', updatePreview);
+
+    function wrapLines(ctx, text, maxWidth) {
+      const paragraphs = text.split(/\r?\n/);
+      const lines = [];
+      for (const para of paragraphs) {
+        if (!para.length) {
+          lines.push('');
+          continue;
+        }
+        const tokens = para.split(/(\s+)/);
+        let cur = '';
+        for (const tok of tokens) {
+          const test = cur + tok;
+          if (cur && ctx.measureText(test).width > maxWidth) {
+            lines.push(cur.replace(/\s+$/, ''));
+            cur = tok.replace(/^\s+/, '');
+            while (cur && ctx.measureText(cur).width > maxWidth) {
+              let cut = cur.length - 1;
+              while (cut > 1 && ctx.measureText(cur.slice(0, cut)).width > maxWidth) cut--;
+              lines.push(cur.slice(0, cut));
+              cur = cur.slice(cut);
+            }
+          } else {
+            cur = test;
+          }
+        }
+        lines.push(cur.replace(/\s+$/, ''));
+      }
+      return lines;
+    }
+
+    async function renderOutputToBlob() {
+      const text = inp.value;
+      if (!text.trim()) {
+        throw new Error('Please type some text first.');
+      }
+      const fontSize = parseInt(sz.value, 10) || 84;
+      await document.fonts.ready;
+      await document.fonts.load(`${fontSize}px "Gallaudet"`);
+
+      const scale = 2;
+      const padX = 32;
+      const padY = 28;
+      const maxContentW = 920;
+      const lineHeight = Math.round(fontSize * 1.25);
+
+      const measureCanvas = document.createElement('canvas');
+      const mctx = measureCanvas.getContext('2d');
+      mctx.font = `${fontSize}px "Gallaudet"`;
+
+      const lines = wrapLines(mctx, text, maxContentW);
+      let actualMaxW = 0;
+      for (const ln of lines) {
+        const w = mctx.measureText(ln).width;
+        if (w > actualMaxW) actualMaxW = w;
+      }
+
+      const includeCap = showCaption.checked;
+      let capLines = [];
+      let capHeight = 0;
+      const capFontSize = 16;
+      const capLineH = 22;
+      if (includeCap) {
+        mctx.font = `600 ${capFontSize}px system-ui, -apple-system, sans-serif`;
+        capLines = wrapLines(mctx, text, Math.max(actualMaxW, 300));
+        for (const cl of capLines) {
+          const w = mctx.measureText(cl).width;
+          if (w > actualMaxW) actualMaxW = w;
+        }
+        capHeight = 14 + capLines.length * capLineH;
+      }
+
+      const cssW = Math.max(120, Math.ceil(actualMaxW) + padX * 2);
+      const cssH = Math.ceil(lines.length * lineHeight + capHeight + padY * 2);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = cssW * scale;
+      canvas.height = cssH * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      const theme = themeSel.value;
+      if (theme === 'light') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cssW, cssH);
+      } else if (theme === 'dark') {
+        ctx.fillStyle = '#313338';
+        ctx.fillRect(0, 0, cssW, cssH);
+      }
+
+      const fg = theme === 'dark' ? '#f2f3f5' : '#000000';
+      ctx.fillStyle = fg;
+      ctx.font = `${fontSize}px "Gallaudet"`;
+      ctx.textBaseline = 'alphabetic';
+
+      const ascentOffset = Math.round(fontSize * 0.84);
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillText(lines[i], padX, padY + i * lineHeight + ascentOffset);
+      }
+
+      if (includeCap) {
+        ctx.fillStyle = theme === 'dark' ? 'rgba(242,243,245,0.72)' : 'rgba(0,0,0,0.65)';
+        ctx.font = `600 ${capFontSize}px system-ui, -apple-system, sans-serif`;
+        const capStartY = padY + lines.length * lineHeight + 14 + capFontSize;
+        for (let i = 0; i < capLines.length; i++) {
+          ctx.fillText(capLines[i], padX, capStartY + i * capLineH);
+        }
+      }
+
+      return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('Could not export image.'));
+        }, 'image/png');
+      });
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      if (!inp.value.trim()) {
+        setStatus('Please type some text first.', true);
+        return;
+      }
+      try {
+        fallbackWrap.style.display = 'none';
+        setStatus('Rendering image...', false);
+        const blob = await renderOutputToBlob();
+        if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+          throw new Error('Clipboard image API is unavailable.');
+        }
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        setStatus('Copied as image! Press Ctrl+V to paste into Discord or any chat.', false);
+      } catch (err) {
+        try {
+          const blob = await renderOutputToBlob();
+          if (fallbackUrl) URL.revokeObjectURL(fallbackUrl);
+          fallbackUrl = URL.createObjectURL(blob);
+          fallbackImg.src = fallbackUrl;
+          fallbackWrap.style.display = 'block';
+        } catch (_) {}
+        setStatus('Direct clipboard copy unavailable here — right-click the image below -> Copy image, or click Download PNG.', true);
+      }
+    });
+
+    downloadBtn.addEventListener('click', async () => {
+      if (!inp.value.trim()) {
+        setStatus('Please type some text first.', true);
+        return;
+      }
+      try {
+        const blob = await renderOutputToBlob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'asl-sign.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus('Downloaded asl-sign.png!', false);
+      } catch (err) {
+        setStatus(err.message, true);
+      }
+    });
+
+    const grid = document.getElementById('grid');
+    for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-') {
+      const div = document.createElement('div');
+      div.className = 'cell';
+      const lbl = ch === '-' ? '- (10)' : ch;
+      div.innerHTML = `<div class="label">${lbl}</div><div class="glyph">${ch}</div>`;
+      grid.appendChild(div);
+    }
+  </script>
+</body>
+</html>
